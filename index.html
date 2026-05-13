@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DTF — De Todas as Formas</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ══ MODAIS GLOBAIS ══ -->
+
+<!-- Pesquisa -->
+<div class="modal-overlay" id="modal-search">
+  <div class="modal-box">
+    <div class="modal-header-row"><span class="modal-title">Pesquisar</span><button class="modal-close" data-close="modal-search">✕</button></div>
+    <input type="text" class="modal-search-input" id="search-field" placeholder="Buscar filmes, posts, pessoas..." oninput="runSearch(this.value)" />
+    <div id="search-results"><p class="modal-hint">Digite para buscar…</p></div>
+  </div>
+</div>
+
+<!-- Notificações -->
+<div class="modal-overlay" id="modal-notif">
+  <div class="modal-box">
+    <div class="modal-header-row"><span class="modal-title">Notificações</span><button class="modal-close" data-close="modal-notif">✕</button></div>
+    <div class="notif-list">
+      <div class="notif-item unread"><div class="notif-avatar" style="background:#6E1F28;">MF</div><div class="notif-info"><span><strong>Marco Ferreira</strong> curtiu sua análise sobre Persona.</span><span class="notif-time">há 5 min</span></div><div class="notif-dot"></div></div>
+      <div class="notif-item unread"><div class="notif-avatar" style="background:#4a5568;">LC</div><div class="notif-info"><span><strong>Lara Coelho</strong> começou a te seguir.</span><span class="notif-time">há 22 min</span></div><div class="notif-dot"></div></div>
+      <div class="notif-item unread"><div class="notif-avatar" style="background:#6E1F28;">CC</div><div class="notif-info"><span><strong>CineClub DTF</strong> — Sessão ao vivo começa em 1h!</span><span class="notif-time">há 38 min</span></div><div class="notif-dot"></div></div>
+      <div class="notif-item"><div class="notif-avatar" style="background:#2d5a3d;">RS</div><div class="notif-info"><span><strong>Ricardo Santos</strong> comentou no seu post sobre Bergman.</span><span class="notif-time">há 2 h</span></div></div>
+      <div class="notif-item"><div class="notif-avatar" style="background:#5a4a28;">AP</div><div class="notif-info"><span><strong>Ana Paula</strong> salvou sua recomendação de Tarkovsky.</span><span class="notif-time">há 4 h</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Chamada de voz -->
+<div class="modal-overlay" id="modal-call">
+  <div class="modal-box modal-call-box">
+    <div class="call-avatar-lg" id="call-avatar-display">LC</div>
+    <div class="call-name" id="call-name-display">Lara Coelho</div>
+    <div class="call-status">Chamando…</div>
+    <div class="call-actions">
+      <button class="call-btn red" data-close="modal-call"><svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.42 19.42 0 0 1 4.69 11.5a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.6"/><line x1="23" y1="1" x2="1" y2="23"/></svg></button>
+      <button class="call-btn green" onclick="showToast('Chamada atendida! 📞');closeModal('modal-call')"><svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 11.19 18a19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 3.18 2 2 0 0 1 4.11 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 8.6a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.34 1.85.573 2.81.7A2 2 0 0 1 22 15.92z"/></svg></button>
+    </div>
+  </div>
+</div>
+
+<!-- Vídeo chamada -->
+<div class="modal-overlay" id="modal-video">
+  <div class="modal-box modal-call-box">
+    <div class="call-video-placeholder"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg></div>
+    <div class="call-name" id="video-name-display">Lara Coelho</div>
+    <div class="call-status">Vídeo chamada…</div>
+    <div class="call-actions"><button class="call-btn red" data-close="modal-video"><svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.42 19.42 0 0 1 4.69 11.5a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.6"/><line x1="23" y1="1" x2="1" y2="23"/></svg></button></div>
+  </div>
+</div>
+
+<!-- CineClub Ao Vivo -->
+<div class="modal-overlay" id="modal-aovivo">
+  <div class="modal-box">
+    <div class="modal-header-row"><span class="modal-title">🎬 CineClub DTF — AO VIVO</span><button class="modal-close" data-close="modal-aovivo">✕</button></div>
+    <img src="https://images.unsplash.com/photo-1535016120720-40c646be5580?w=600&q=80" style="width:100%;border-radius:8px;margin-bottom:12px;" alt="Live" />
+    <p style="color:var(--texto-sub);font-size:13px;line-height:1.6;margin-bottom:14px;">Sessão desta semana: <strong style="color:var(--texto);">Stalker</strong> de Andrei Tarkovsky. Debata ao vivo com 120+ cinéfilos.</p>
+    <div style="font-size:12px;color:var(--texto-muted);margin-bottom:16px;">🟢 <strong style="color:#22c55e;">+120 online agora</strong> · Sessões às quartas</div>
+    <button class="btn-entrar" onclick="closeModal('modal-aovivo');showToast('Você entrou no CineClub DTF! Bem-vindo 🎬')">Entrar na sessão ao vivo →</button>
+  </div>
+</div>
+
+<!-- Upload de imagem -->
+<div class="modal-overlay" id="modal-image-upload">
+  <div class="modal-box">
+    <div class="modal-header-row"><span class="modal-title">Adicionar Imagem</span><button class="modal-close" data-close="modal-image-upload">✕</button></div>
+    <div class="upload-area" onclick="document.getElementById('image-file-input').click()">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--vinho-light)" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      <p>Clique para escolher uma imagem</p>
+      <input type="file" accept="image/*" id="image-file-input" style="display:none;" onchange="previewImage(this)" />
+    </div>
+    <div id="image-preview-area" style="display:none;margin-top:12px;"><img id="image-preview-img" style="width:100%;border-radius:8px;max-height:200px;object-fit:cover;" src="" alt="" /></div>
+    <button class="btn-entrar" style="margin-top:12px;" onclick="confirmImageUpload()">Confirmar imagem</button>
+  </div>
+</div>
+
+<!-- Vincular Filme -->
+<div class="modal-overlay" id="modal-add-filme">
+  <div class="modal-box">
+    <div class="modal-header-row"><span class="modal-title">Vincular Filme</span><button class="modal-close" data-close="modal-add-filme">✕</button></div>
+    <input type="text" class="modal-search-input" placeholder="Buscar filme…" oninput="filterFilmes(this.value)" style="margin-bottom:10px;" />
+    <div id="filme-options">
+      <div class="filme-option" onclick="selectFilme('O Sétimo Selo')">🎬 O Sétimo Selo — Bergman, 1957</div>
+      <div class="filme-option" onclick="selectFilme('Stalker')">🎬 Stalker — Tarkovsky, 1979</div>
+      <div class="filme-option" onclick="selectFilme('Persona')">🎬 Persona — Bergman, 1966</div>
+      <div class="filme-option" onclick="selectFilme('Hiroshima Mon Amour')">🎬 Hiroshima Mon Amour — Resnais, 1959</div>
+      <div class="filme-option" onclick="selectFilme('A Aventura')">🎬 A Aventura — Antonioni, 1960</div>
+      <div class="filme-option" onclick="selectFilme('A Palavra (Ordet)')">🎬 A Palavra (Ordet) — Dreyer, 1955</div>
+    </div>
+  </div>
+</div>
+
+<!-- Editar Perfil -->
+<div class="modal-overlay" id="modal-edit-profile">
+  <div class="modal-box">
+    <div class="modal-header-row"><span class="modal-title">Editar Perfil</span><button class="modal-close" data-close="modal-edit-profile">✕</button></div>
+    <div class="edit-form">
+      <label class="edit-label">Nome</label><input type="text" class="edit-input" id="edit-name" value="Meu Perfil" />
+      <label class="edit-label">Usuário</label><input type="text" class="edit-input" id="edit-handle" value="@meu.perfil" />
+      <label class="edit-label">Bio</label><textarea class="edit-input" id="edit-bio" rows="3">Cinéfilo apaixonado por Bergman, Tarkovsky e a interseção entre cinema e filosofia existencialista. Membro fundador do CineClub DTF 🎬</textarea>
+      <label class="edit-label">Localização</label><input type="text" class="edit-input" id="edit-location" value="São Paulo, BR" />
+      <label class="edit-label">Site</label><input type="text" class="edit-input" id="edit-site" value="dtf.community" />
+      <button class="btn-entrar" style="margin-top:8px;" onclick="saveProfile()">Salvar alterações</button>
+    </div>
+  </div>
+</div>
+
+<!-- Editar Banner -->
+<div class="modal-overlay" id="modal-edit-banner">
+  <div class="modal-box">
+    <div class="modal-header-row"><span class="modal-title">Alterar Banner</span><button class="modal-close" data-close="modal-edit-banner">✕</button></div>
+    <p style="font-size:13px;color:var(--texto-muted);margin-bottom:12px;">Escolha um estilo para o banner:</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div class="banner-opt" style="background:linear-gradient(135deg,#4d1520,#6E1F28,#3d0f15);" onclick="selectBanner('linear-gradient(135deg,#4d1520,#6E1F28,#3d0f15)')">Vinho Clássico</div>
+      <div class="banner-opt" style="background:linear-gradient(135deg,#0f1520,#1a2a4d,#0a0f1f);" onclick="selectBanner('linear-gradient(135deg,#0f1520,#1a2a4d,#0a0f1f)')">Azul Noite</div>
+      <div class="banner-opt" style="background:linear-gradient(135deg,#1a0f0f,#2d1515,#0f0a0a);" onclick="selectBanner('linear-gradient(135deg,#1a0f0f,#2d1515,#0f0a0a)')">Preto Sangue</div>
+      <div class="banner-opt" style="background:linear-gradient(135deg,#0f1a0f,#1a3a1a,#0a150a);" onclick="selectBanner('linear-gradient(135deg,#0f1a0f,#1a3a1a,#0a150a)')">Verde Cinema</div>
+    </div>
+  </div>
+</div>
+
+<!-- Opções da conversa -->
+<div class="modal-overlay" id="modal-msg-options">
+  <div class="modal-box" style="max-width:280px;">
+    <div class="modal-header-row"><span class="modal-title">Opções</span><button class="modal-close" data-close="modal-msg-options">✕</button></div>
+    <div class="msg-options-list">
+      <button class="msg-option-btn" onclick="closeModal('modal-msg-options');showToast('Conversa silenciada')">🔕 Silenciar conversa</button>
+      <button class="msg-option-btn" onclick="closeModal('modal-msg-options');showToast('Arquivada com sucesso')">📁 Arquivar conversa</button>
+      <button class="msg-option-btn" onclick="closeModal('modal-msg-options');showToast('Pessoa bloqueada')">🚫 Bloquear pessoa</button>
+      <button class="msg-option-btn danger" onclick="closeModal('modal-msg-options');showToast('Conversa apagada')">🗑 Apagar conversa</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirmar Sair -->
+<div class="modal-overlay" id="modal-logout">
+  <div class="modal-box" style="max-width:320px;text-align:center;">
+    <div style="font-size:32px;margin-bottom:12px;">👋</div>
+    <div class="modal-title" style="margin-bottom:8px;">Sair do DTF?</div>
+    <p style="font-size:13px;color:var(--texto-muted);margin-bottom:20px;">Você será desconectado da sua conta.</p>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-cancel" onclick="closeModal('modal-logout')">Cancelar</button>
+      <button class="btn-entrar" style="flex:1;" onclick="showToast('Até logo! 👋');closeModal('modal-logout')">Confirmar saída</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast-msg" id="toast"></div>
+
+<!-- ══ APP ══ -->
+<div class="app-wrapper">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <a href="#" class="sidebar-brand" data-page="landing">
+      <div class="brand-icon">DTF</div>
+      <div class="brand-text"><span class="brand-name">DTF</span><span class="brand-sub">De Todas as Formas</span></div>
+    </a>
+    <nav class="sidebar-nav">
+      <div class="nav-label mb-2">Navegação</div>
+      <a href="#" class="nav-link-item" data-page="inicio">
+        <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Início
+      </a>
+      <a href="#" class="nav-link-item" data-page="feed">
+        <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>Feed<span class="badge-dot"></span>
+      </a>
+      <a href="#" class="nav-link-item" data-page="conversas">
+        <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Conversas
+      </a>
+      <a href="#" class="nav-link-item" data-page="recomendacoes">
+        <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Recomendações<span class="badge-dot"></span>
+      </a>
+      <a href="#" class="nav-link-item" data-page="perfil">
+        <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Perfil
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-card" data-page="perfil" style="cursor:pointer;">
+        <div class="user-avatar-sm">EU</div>
+        <div class="user-info"><span class="user-name" id="sidebar-username">Meu Perfil</span><span class="user-email">cinefilo@dtf.com</span></div>
+      </div>
+      <a href="#" class="logout-link" id="btn-logout">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Sair
+      </a>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main-content">
+    <div class="page-header">
+      <span class="page-title" id="page-title-text">Início</span>
+      <div class="header-actions">
+        <button class="icon-btn" id="btn-search-open" title="Pesquisar">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-notif-open" title="Notificações" style="position:relative;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="notif-badge" id="notif-badge">3</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ══ LANDING ══ -->
+    <div id="page-landing" class="page active">
+      <div class="landing-wrap">
+        <div class="landing-hero">
+          <div class="landing-logo-big">DTF</div>
+          <h1 class="landing-tagline">De Todas as Formas</h1>
+          <p class="landing-sub">O lugar onde cinéfilos e leitores se encontram para debater, descobrir e criar.</p>
+          <div class="landing-btns">
+            <button class="btn-entrar landing-btn-main" data-page="inicio">Entrar no feed</button>
+            <button class="btn-cancel landing-btn-sec" data-page="recomendacoes">Ver recomendações</button>
+          </div>
+        </div>
+        <div class="landing-highlights">
+          <div class="landing-card" data-page="inicio"><div class="landing-card-icon">🎬</div><div class="landing-card-title">Feed Cultural</div><div class="landing-card-desc">Análises, ensaios e debates sobre cinema e literatura.</div></div>
+          <div class="landing-card" data-page="conversas"><div class="landing-card-icon">💬</div><div class="landing-card-title">Conversas</div><div class="landing-card-desc">Conecte-se com cinéfilos de todo o Brasil.</div></div>
+          <div class="landing-card" data-page="recomendacoes"><div class="landing-card-icon">⭐</div><div class="landing-card-title">Curadoria</div><div class="landing-card-desc">Filmes e livros selecionados pela comunidade.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ INÍCIO ══ -->
+    <div id="page-inicio" class="page">
+      <div class="feed-layout">
+        <div class="feed-col">
+          <div class="stories-row">
+            <div class="story-item"><div class="story-add-btn" onclick="showToast('Criar story em breve!')">+</div><span class="story-name">Seu story</span></div>
+            <div class="story-item" onclick="showToast('📽 Story de Marco Ferreira')"><div class="story-avatar has-story">MF</div><span class="story-name">Marco F.</span></div>
+            <div class="story-item" onclick="showToast('📽 Story de Lara Coelho')"><div class="story-avatar has-story">LC</div><span class="story-name">Lara C.</span></div>
+            <div class="story-item" onclick="showToast('📽 Story de Ricardo Santos')"><div class="story-avatar has-story">RS</div><span class="story-name">Ricardo</span></div>
+            <div class="story-item" onclick="showToast('📽 Story de Ana Paula')"><div class="story-avatar has-story">AP</div><span class="story-name">Ana P.</span></div>
+            <div class="story-item" onclick="showToast('João B. ainda não tem stories')"><div class="story-avatar">JB</div><span class="story-name">João B.</span></div>
+            <div class="story-item" onclick="showToast('Clara M. ainda não tem stories')"><div class="story-avatar">CM</div><span class="story-name">Clara M.</span></div>
+          </div>
+
+          <div class="post-composer">
+            <div class="composer-input-row">
+              <div class="user-avatar-sm">EU</div>
+              <textarea class="composer-textarea" id="composer-text" placeholder="O que você está assistindo ou lendo?" rows="2"></textarea>
+            </div>
+            <div id="composer-img-preview" style="display:none;margin-bottom:10px;position:relative;">
+              <img id="composer-img-el" style="width:100%;max-height:160px;object-fit:cover;border-radius:8px;" src="" alt="" />
+              <button onclick="removeComposerImage()" style="position:absolute;top:6px;right:6px;background:rgba(0,0,0,0.7);border:none;color:#fff;border-radius:50%;width:22px;height:22px;cursor:pointer;font-size:12px;">✕</button>
+            </div>
+            <div id="composer-filme-tag" style="display:none;margin-bottom:10px;align-items:center;gap:6px;">
+              <span class="post-tag" id="composer-filme-label">🎬</span>
+              <button onclick="removeComposerFilme()" style="background:transparent;border:none;color:var(--texto-muted);font-size:12px;cursor:pointer;">✕ Remover</button>
+            </div>
+            <div class="composer-actions">
+              <div class="composer-btns">
+                <button class="composer-btn" onclick="openModal('modal-image-upload')">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>Imagem
+                </button>
+                <button class="composer-btn" onclick="openModal('modal-add-filme')">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg>Filme
+                </button>
+              </div>
+              <button class="btn-publish" onclick="publishPost()">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Publicar
+              </button>
+            </div>
+          </div>
+
+          <div class="feed-filters" id="inicio-filter-group">
+            <button class="filter-btn active" data-filter="popular" onclick="setFilter('inicio',this,'popular')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>Popular
+            </button>
+            <button class="filter-btn" data-filter="recente" onclick="setFilter('inicio',this,'recente')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Recente
+            </button>
+            <button class="filter-btn" data-filter="paravocê" onclick="setFilter('inicio',this,'paravocê')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Para você
+            </button>
+          </div>
+          <div id="posts-inicio"></div>
+        </div>
+
+        <div class="sidebar-right">
+          <div class="widget-card">
+            <div class="destaque-img">
+              <img src="https://images.unsplash.com/photo-1535016120720-40c646be5580?w=600&q=80" alt="CineClub" />
+              <div class="destaque-badge"><span class="live-dot"></span> AO VIVO</div>
+              <div class="destaque-rating">⭐ 4.9</div>
+              <div class="play-btn-overlay" onclick="openModal('modal-aovivo')"><svg width="12" height="12" viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+            </div>
+            <div class="destaque-sub">Destaque da Semana</div>
+            <div class="destaque-name">CineClub DTF</div>
+            <div class="destaque-desc">Uma jornada semanal pelo cinema que desafia, provoca e transforma. Discussões sobre Bergman, Tarkovsky, e a dimensão filosófica das imagens em movimento.</div>
+            <div class="destaque-meta">
+              <div class="member-avatars">
+                <div class="member-avatar-xs" style="background:#6E1F28;">A</div>
+                <div class="member-avatar-xs" style="background:#4a5568;">B</div>
+                <div class="member-avatar-xs" style="background:#2d5a3d;">C</div>
+                <div class="member-avatar-xs" style="background:#5a4a28;">D</div>
+              </div>
+              <span>2.4k membros</span><span>·</span><span>Sessões às quartas</span>
+            </div>
+            <button class="btn-entrar" onclick="openModal('modal-aovivo')">Entrar agora →</button>
+          </div>
+          <div class="widget-card">
+            <div class="widget-title">Em Alta</div>
+            <div class="em-alta-item"><span class="em-alta-num">1</span><div class="em-alta-info"><span class="em-alta-tag">#Bergman</span><span class="em-alta-count">1.2k posts</span></div><span class="em-alta-badge">TOP</span></div>
+            <div class="em-alta-item"><span class="em-alta-num">2</span><div class="em-alta-info"><span class="em-alta-tag">#FilosofiaDoSer</span><span class="em-alta-count">934 posts</span></div><span class="em-alta-badge">HOT</span></div>
+            <div class="em-alta-item"><span class="em-alta-num">3</span><div class="em-alta-info"><span class="em-alta-tag">#Tarkovsky</span><span class="em-alta-count">763 posts</span></div></div>
+            <div class="em-alta-item"><span class="em-alta-num">4</span><div class="em-alta-info"><span class="em-alta-tag">#CinemaVerité</span><span class="em-alta-count">541 posts</span></div></div>
+            <div class="em-alta-item"><span class="em-alta-num">5</span><div class="em-alta-info"><span class="em-alta-tag">#ExistencialismoNaTela</span><span class="em-alta-count">438 posts</span></div></div>
+          </div>
+          <div class="widget-card">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <span class="widget-title mb-0">Sugestões para você</span>
+              <a href="#" style="font-size:11px;color:var(--vinho-light);text-decoration:none;" onclick="showToast('Ver todos em breve!')">Ver todos</a>
+            </div>
+            <div class="sugestao-item"><div class="sug-avatar" style="background:#6E1F28;">FN</div><div class="sug-info"><span class="sug-name">Felipe Nunes</span><span class="sug-tags">Bergman & Filosofia Analítica</span></div><button class="btn-follow">+</button></div>
+            <div class="sugestao-item"><div class="sug-avatar" style="background:#4a5568;">SM</div><div class="sug-info"><span class="sug-name">Sofia Melo</span><span class="sug-tags">Nouvelle Vague · Camus</span></div><button class="btn-follow">+</button></div>
+            <div class="sugestao-item"><div class="sug-avatar" style="background:#2d5a3d;">GT</div><div class="sug-info"><span class="sug-name">Gabriel Torres</span><span class="sug-tags">Cinema Asiático · Zen</span></div><button class="btn-follow">+</button></div>
+          </div>
+          <div class="widget-card">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <span class="widget-title mb-0">Filmes em Destaque</span>
+              <a href="#" style="font-size:11px;color:var(--vinho-light);text-decoration:none;" data-page="recomendacoes">Ver todos</a>
+            </div>
+            <div class="filme-item"><div class="filme-thumb"><img src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=100&q=80" alt="" /></div><div class="filme-info"><span class="filme-nome">O Sétimo Selo</span><div class="filme-dir">Ingmar Bergman · 1957</div><div class="filme-meta"><span class="filme-rating">⭐ 9.2</span><span>· 96 min</span><span class="badge-assistir" onclick="showToast('Abrindo O Sétimo Selo…')">Assistir</span></div></div></div>
+            <div class="filme-item"><div class="filme-thumb"><img src="https://images.unsplash.com/photo-1542759564-7ccbb6ac450a?w=100&q=80" alt="" /></div><div class="filme-info"><span class="filme-nome">Stalker</span><div class="filme-dir">Andrei Tarkovsky · 1979</div><div class="filme-meta"><span class="filme-rating">⭐ 9.0</span><span>· 162 min</span><span class="badge-assistir" style="background:rgba(30,90,60,0.3);color:#4ade80;border-color:rgba(30,90,60,0.4);" onclick="showToast('Você será notificado!')">Notificar</span></div></div></div>
+            <div class="filme-item"><div class="filme-thumb"><img src="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=100&q=80" alt="" /></div><div class="filme-info"><span class="filme-nome">Hiroshima Mon Amour</span><div class="filme-dir">Alain Resnais · 1959</div><div class="filme-meta"><span class="filme-rating">⭐ 8.8</span><span>· 90 min</span><span class="badge-assistir" style="background:rgba(30,90,60,0.3);color:#4ade80;border-color:rgba(30,90,60,0.4);" onclick="showToast('Você será notificado!')">Notificar</span></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ FEED ══ -->
+    <div id="page-feed" class="page">
+      <div class="feed-layout">
+        <div class="feed-col">
+          <div class="feed-filters" id="feed-filter-group">
+            <button class="filter-btn active" onclick="setFilter('feed',this,'todos')">📋 Todos</button>
+            <button class="filter-btn" onclick="setFilter('feed',this,'analise')">📽 Análises</button>
+            <button class="filter-btn" onclick="setFilter('feed',this,'filosofia')">🧠 Filosofia</button>
+            <button class="filter-btn" onclick="setFilter('feed',this,'cineclub')">🎥 CineClub</button>
+          </div>
+          <div id="posts-feed"></div>
+        </div>
+        <div class="sidebar-right">
+          <div class="widget-card">
+            <div class="widget-title">Explorar tags</div>
+            <div class="em-alta-item"><span class="em-alta-num">1</span><div class="em-alta-info"><span class="em-alta-tag">#NouvelleVague</span><span class="em-alta-count">2.1k posts</span></div><span class="em-alta-badge">TOP</span></div>
+            <div class="em-alta-item"><span class="em-alta-num">2</span><div class="em-alta-info"><span class="em-alta-tag">#CinemaAsiático</span><span class="em-alta-count">1.4k posts</span></div></div>
+            <div class="em-alta-item"><span class="em-alta-num">3</span><div class="em-alta-info"><span class="em-alta-tag">#Neorrealismo</span><span class="em-alta-count">987 posts</span></div></div>
+            <div class="em-alta-item"><span class="em-alta-num">4</span><div class="em-alta-info"><span class="em-alta-tag">#Expressionismo</span><span class="em-alta-count">654 posts</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ CONVERSAS ══ -->
+    <div id="page-conversas" class="page">
+      <div class="conversations-layout">
+        <div class="conv-list">
+          <div class="conv-search"><input type="text" class="search-input" placeholder="Buscar conversa..." oninput="filterConvs(this.value)" /></div>
+          <div class="conv-item active" data-conv="lara"><div class="conv-avatar" style="background:#4a5568;">LC<div class="online-dot"></div></div><div class="conv-info"><span class="conv-name">Lara Coelho</span><span class="conv-preview">Você viu a análise do Tarkovsky...</span></div><div class="conv-meta"><span class="conv-time">5m</span><span class="conv-badge">1</span></div></div>
+          <div class="conv-item" data-conv="cineclub"><div class="conv-avatar" style="background:#6E1F28;">CC<div class="online-dot"></div></div><div class="conv-info"><span class="conv-name">CineClub DTF</span><span class="conv-preview">Próxima sessão: Stalker — quart...</span></div><div class="conv-meta"><span class="conv-time">agora</span><span class="conv-badge">3</span></div></div>
+          <div class="conv-item" data-conv="marco"><div class="conv-avatar">MF</div><div class="conv-info"><span class="conv-name">Marco Ferreira</span><span class="conv-preview">Bergman é inigualável nessa questão...</span></div><div class="conv-meta"><span class="conv-time">22m</span></div></div>
+          <div class="conv-item" data-conv="cinebr"><div class="conv-avatar" style="background:#2d4a6e;">CB<div class="online-dot"></div></div><div class="conv-info"><span class="conv-name">Cinéfilos BR</span><span class="conv-preview">Alguém assistiu Jeanne Dielman?</span></div><div class="conv-meta"><span class="conv-time">1h</span><span class="conv-badge">7</span></div></div>
+          <div class="conv-item" data-conv="ricardo"><div class="conv-avatar" style="background:#2d5a3d;">RS</div><div class="conv-info"><span class="conv-name">Ricardo Santos</span><span class="conv-preview">Sim! O plano-sequência é magistral.</span></div><div class="conv-meta"><span class="conv-time">3h</span></div></div>
+          <div class="conv-item" data-conv="sofia"><div class="conv-avatar" style="background:#5a4a28;">SM<div class="online-dot"></div></div><div class="conv-info"><span class="conv-name">Sofia Melo</span><span class="conv-preview">Você leu Sartre e Cinema? Recomend...</span></div><div class="conv-meta"><span class="conv-time">5h</span></div></div>
+        </div>
+        <div class="chat-window">
+          <div class="chat-header">
+            <div class="chat-user" id="chat-user-info"></div>
+            <div class="chat-header-actions">
+              <button class="icon-btn" id="btn-voice-call" title="Chamada de voz"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 11.5 19.79 19.79 0 0 1 1.62 2.85 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6 6l.95-.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16z"/></svg></button>
+              <button class="icon-btn" id="btn-video-call" title="Vídeo chamada"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg></button>
+              <button class="icon-btn" id="btn-msg-options" title="Opções">···</button>
+            </div>
+          </div>
+          <div class="chat-messages" id="chat-messages-area"></div>
+          <div class="chat-input-area">
+            <input type="text" class="chat-input" id="chat-input" placeholder="Escreva sua mensagem..." />
+            <button class="send-btn" id="btn-send-msg"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ RECOMENDAÇÕES ══ -->
+    <div id="page-recomendacoes" class="page">
+      <div class="recom-layout">
+        <div class="recom-header"><h2 class="recom-title">Curadoria DTF</h2><p class="recom-sub">Filmes e livros escolhidos pela nossa comunidade de cinéfilos</p></div>
+        <div class="recom-filters" id="recom-filter-group">
+          <button class="filter-chip active" onclick="setRecomFilter(this,'todos')">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/></svg>Todos
+          </button>
+          <button class="filter-chip" onclick="setRecomFilter(this,'filmes')">🎬 Filmes</button>
+          <button class="filter-chip" onclick="setRecomFilter(this,'livros')">📚 Livros</button>
+          <button class="filter-chip" onclick="setRecomFilter(this,'diretores')">🎥 Diretores</button>
+          <button class="filter-chip" onclick="setRecomFilter(this,'filosofia')">🧠 Filosofia</button>
+        </div>
+        <div class="cards-grid" id="recom-grid"></div>
+      </div>
+    </div>
+
+    <!-- ══ PERFIL ══ -->
+    <div id="page-perfil" class="page">
+      <div class="profile-banner" id="profile-banner">
+        <div class="banner-pattern"></div>
+        <button class="banner-edit" onclick="openModal('modal-edit-banner')" title="Editar banner">✏</button>
+      </div>
+      <div class="profile-layout">
+        <div class="profile-info-area">
+          <div class="profile-avatar">EU<div class="profile-online"></div></div>
+          <button class="btn-editar-perfil" onclick="openModal('modal-edit-profile')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Editar perfil
+          </button>
+        </div>
+        <h2 class="profile-name" id="profile-name-display">Meu Perfil</h2>
+        <p class="profile-handle" id="profile-handle-display">@meu.perfil · DTF desde 2024</p>
+        <p class="profile-bio" id="profile-bio-display">Cinéfilo apaixonado por Bergman, Tarkovsky e a interseção entre cinema e filosofia existencialista. Membro fundador do CineClub DTF 🎬</p>
+        <div class="profile-links">
+          <a class="profile-link" href="#"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span id="profile-location-display">São Paulo, BR</span></a>
+          <a class="profile-link" href="#"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span id="profile-site-display">dtf.community</span></a>
+        </div>
+        <div class="profile-stats">
+          <div class="stat-box"><span class="stat-num" id="stat-publicacoes">47</span><span class="stat-label">Publicações</span></div>
+          <div class="stat-box"><span class="stat-num">1.2k</span><span class="stat-label">Seguidores</span></div>
+          <div class="stat-box"><span class="stat-num">234</span><span class="stat-label">Seguindo</span></div>
+          <div class="stat-box"><span class="stat-num" id="stat-curtidas">3.8k</span><span class="stat-label">Curtidas</span></div>
+        </div>
+        <div class="profile-badges">
+          <span class="profile-badge" title="Você assistiu 50+ filmes registrados">🎬 Cinéfilo</span>
+          <span class="profile-badge" title="Você registrou 10+ livros lidos">📚 Leitor</span>
+          <span class="profile-badge" title="Top 5% contribuidores">⭐ Top Contribuidor</span>
+          <span class="profile-badge" title="Membro fundador do CineClub DTF">🎥 CineClub OG</span>
+        </div>
+        <div class="profile-tabs">
+          <button class="profile-tab active" onclick="setProfileTab(this,'publicacoes')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Publicações
+          </button>
+          <button class="profile-tab" onclick="setProfileTab(this,'salvos')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Salvos
+          </button>
+          <button class="profile-tab" onclick="setProfileTab(this,'filmes')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg>Filmes
+          </button>
+        </div>
+        <div id="profile-tab-publicacoes" class="profile-tab-content">
+          <div class="posts-grid">
+            <div class="post-thumb"><img src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=300&q=80" alt="" /><span class="post-thumb-badge">Análise</span></div>
+            <div class="post-thumb"><img src="https://images.unsplash.com/photo-1542759564-7ccbb6ac450a?w=300&q=80" alt="" /><span class="post-thumb-badge">Ensaio</span></div>
+            <div class="post-thumb"><img src="https://images.unsplash.com/photo-1535016120720-40c646be5580?w=300&q=80" alt="" /><span class="post-thumb-badge">Filosofia</span></div>
+            <div class="post-thumb" style="background:var(--preto-card);display:flex;align-items:center;justify-content:center;padding:12px;"><div style="font-family:'Cormorant Garamond',serif;font-size:12px;color:var(--texto);font-weight:600;text-align:center;">O Existencialismo Francês no Cinema</div><span class="post-thumb-badge">Recomendação</span></div>
+          </div>
+        </div>
+        <div id="profile-tab-salvos" class="profile-tab-content" style="display:none;">
+          <div class="posts-grid">
+            <div class="post-thumb"><img src="https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=300&q=80" alt="" /><span class="post-thumb-badge">📚 Livro</span></div>
+            <div class="post-thumb"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&q=80" alt="" /><span class="post-thumb-badge">📚 Livro</span></div>
+            <div class="post-thumb" style="background:var(--preto-card);display:flex;align-items:center;justify-content:center;padding:12px;"><div style="font-family:'Cormorant Garamond',serif;font-size:12px;color:var(--texto);font-weight:600;text-align:center;">Ser e Tempo — Heidegger</div><span class="post-thumb-badge">Salvo</span></div>
+          </div>
+        </div>
+        <div id="profile-tab-filmes" class="profile-tab-content" style="display:none;">
+          <div style="padding:8px 0;">
+            <div class="filme-item" style="padding:12px;background:var(--preto-card);border-radius:10px;margin-bottom:8px;border:1px solid var(--borda);"><div class="filme-thumb"><img src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=100&q=80" alt="" /></div><div class="filme-info"><span class="filme-nome">O Sétimo Selo</span><div class="filme-dir">Ingmar Bergman · 1957</div><div class="filme-meta"><span class="filme-rating">⭐ 9.2</span><span>Assistido em jan/2024</span></div></div></div>
+            <div class="filme-item" style="padding:12px;background:var(--preto-card);border-radius:10px;margin-bottom:8px;border:1px solid var(--borda);"><div class="filme-thumb"><img src="https://images.unsplash.com/photo-1542759564-7ccbb6ac450a?w=100&q=80" alt="" /></div><div class="filme-info"><span class="filme-nome">Stalker</span><div class="filme-dir">Andrei Tarkovsky · 1979</div><div class="filme-meta"><span class="filme-rating">⭐ 9.0</span><span>Assistido em mar/2024</span></div></div></div>
+            <div class="filme-item" style="padding:12px;background:var(--preto-card);border-radius:10px;border:1px solid var(--borda);"><div class="filme-thumb"><img src="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=100&q=80" alt="" /></div><div class="filme-info"><span class="filme-nome">Hiroshima Mon Amour</span><div class="filme-dir">Alain Resnais · 1959</div><div class="filme-meta"><span class="filme-rating">⭐ 8.8</span><span>Assistido em abr/2024</span></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
